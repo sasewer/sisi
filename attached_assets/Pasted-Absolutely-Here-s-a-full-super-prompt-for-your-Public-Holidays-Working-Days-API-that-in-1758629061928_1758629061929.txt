@@ -1,0 +1,171 @@
+Absolutely! Here’s a **full “super prompt”** for your **Public Holidays & Working Days API** that includes **all the advanced features** we discussed and is **ready for development and RapidAPI deployment**, **without any marketing-related instructions**.
+
+---
+
+# **SUPER PROMPT: Public Holidays & Working Days API (Complete Version)**
+
+You are an expert API architect and backend engineer. Build a **production-ready, RapidAPI-compliant Public Holidays & Working Days API** designed to **beat all existing holiday APIs**. The API should be usable by small developers, startups, and enterprise clients, and should focus on **developer needs and usability**, without including marketing features.
+
+---
+
+## **Core Requirements**
+
+* Fully RESTful API with JSON responses.
+* Endpoints must be **RapidAPI-ready**, no hidden UI or marketing endpoints.
+* Proper **security**: API keys, rate-limiting, sandbox mode, usage quotas.
+* Clear **error codes and messages**.
+* Scalable with minimal infrastructure cost.
+* GDPR/CCPA-compliant: include optional `/deleteUserData` endpoint.
+
+---
+
+## **Core Endpoints**
+
+### 1️⃣ `GET /holidays`
+
+* **Parameters:** `country`, `region` (optional), `year`, `type` (bank, school, religious, stock market, national), `format` (JSON, CSV, ICS), `language` (20+), `importance` (low, medium, high).
+* **Returns:** Holiday dates, names, descriptions, type, region, popularity/importance score.
+* **Features:**
+
+  * Multi-country, multi-region coverage (200+ countries, states, cities).
+  * Predictive holidays for next 5–10 years (movable holidays like Easter, Diwali, Ramadan).
+  * Filter by business/industry type.
+  * Multi-format & multi-language output.
+  * Optional popularity/importance score.
+  * Transparent error codes: `INVALID_COUNTRY`, `REGION_NOT_FOUND`.
+
+---
+
+### 2️⃣ `GET /workingDays`
+
+* **Parameters:** `startDate`, `endDate`, `country`, `region` (optional), `weekend` (custom weekend days), `includePartial` (half-days), `customCalendarId` (optional).
+* **Returns:** Number of business/working days between two dates, skipping holidays, weekends, and optional custom holidays.
+* **Features:**
+
+  * Customizable weekends per country or organization.
+  * Partial day support.
+  * Integration with **custom business calendars**.
+
+---
+
+### 3️⃣ `POST /customCalendar/addHoliday`
+
+* **Parameters:** `apiKey`, `calendarName`, `date`, `name`, `type`.
+* **Returns:** `calendarId`, confirmation message.
+* **Features:**
+
+  * Add company-specific or user-defined holidays.
+  * Integrated with `/workingDays` calculations.
+
+---
+
+### 4️⃣ `GET /holidayConflicts`
+
+* **Parameters:** `countries[]`, `year`.
+* **Returns:** Holidays overlapping between multiple countries or regions.
+* **Features:**
+
+  * Helps multi-country companies plan global events.
+
+---
+
+### 5️⃣ `POST /subscribeWebhook`
+
+* **Parameters:** `apiKey`, `country`, `region`, `eventType` (`holidayUpdate`).
+* **Returns:** `subscriptionId`, confirmation message.
+* **Features:**
+
+  * Sends webhook whenever new holidays are added or updated.
+
+---
+
+### 6️⃣ `GET /sandbox/holidays`
+
+* **Parameters:** Same as `/holidays`.
+* **Returns:** Mock holiday data for development/testing without affecting production or billing.
+* **Features:**
+
+  * Free tier for developers, safe testing environment.
+
+---
+
+### 7️⃣ `GET /getAnalytics`
+
+* **Parameters:** `apiKey`, `fromDate`, `toDate`, `groupBy` (country, region).
+* **Returns:** Number of requests, top countries/regions, most accessed endpoints, error stats.
+* **Features:**
+
+  * Lightweight aggregation, optional CSV export for Pro/Enterprise.
+
+---
+
+## **Advanced Features**
+
+| Feature                               | Problem Solved            | Developer Benefit                                |
+| ------------------------------------- | ------------------------- | ------------------------------------------------ |
+| Dynamic Working Days                  | Manual calculation errors | Accurate payroll & leave calculations            |
+| Multi-Region Lookup                   | Limited regional holidays | Precise scheduling for enterprises               |
+| Predictive Holidays                   | Outdated data             | Auto-calculation for next 5–10 years             |
+| Multi-Format & Multi-Language         | Integration hassle        | Plug-and-play across apps                        |
+| Webhooks / Alerts                     | Polling inefficiency      | Real-time updates for enterprise apps            |
+| Business / Industry Tags              | Filtering complexity      | Only relevant holidays returned                  |
+| Custom Business Calendars             | Company-specific needs    | Internal HR/payroll integration                  |
+| Holiday Impact Analysis               | Planning uncertainty      | Shows operational impact                         |
+| Holiday Conflicts                     | Multi-country overlaps    | Event and operations planning                    |
+| Frontend Integration Widgets          | Integration overhead      | React/Vue/Flutter ready                          |
+| Country & Region Metadata             | Lack of context           | Weekends, timezones, working hours               |
+| Holiday Popularity / Importance Score | Planning priority         | Rank critical holidays                           |
+| Real-Time Government Updates          | Outdated info             | Auto-update holiday changes                      |
+| Hybrid Calendar Integrations          | Complex scheduling        | Combines holidays + working days + custom events |
+| Sandbox Mode                          | Testing difficulties      | Safe dev testing without API limits              |
+| Real-Time Analytics                   | Usage blind spots         | Monitor API usage and errors                     |
+
+---
+
+## **Security & Compliance**
+
+* API keys for authentication.
+* Rate-limiting: Free tier (50 req/month), Basic (1,000), Pro (10,000+), Enterprise (custom).
+* HTTPS for all endpoints.
+* Proper HTTP status codes and structured error messages.
+* GDPR/CCPA-compliant: `/deleteUserData` endpoint.
+
+---
+
+## **Pricing Model (RapidAPI-Friendly)**
+
+* Free Tier: 50 requests/month (sandbox only)
+* Basic: \$9/month → 1,000 requests
+* Pro: \$49/month → 10,000 requests
+* Enterprise: Custom → 50,000+ requests, webhooks, analytics, SLA
+
+---
+
+## **Output Requirements**
+
+* Full backend scaffold (Node.js + Express or Python + FastAPI).
+* Include **comments and documentation** for each endpoint.
+* Generate **OpenAPI / Swagger spec** for RapidAPI.
+* Sample SDKs: Node.js, Python, PHP, Java.
+* Sample React component: calendar/holiday picker integration.
+* README.md with integration examples, sandbox usage, and deployment instructions.
+* Dockerfile / serverless deployment examples for scalability.
+
+---
+
+## **Success Criteria**
+
+* Outperform all existing holiday APIs in accuracy, coverage, and features.
+* Frictionless integration with SDKs, sandbox, webhooks, analytics.
+* Low infrastructure cost with high developer satisfaction.
+* Capable of generating **\$500–\$1,000+/month organically**, growing over time with RapidAPI organic traffic.
+
+---
+
+✅ **Goal:** Build a **complete, developer-friendly, RapidAPI-compliant Public Holidays & Working Days API** with **all the advanced features** required for enterprise and global use, **without any marketing components**, ready for deployment.
+
+---
+
+If you want, I can now **also create a fully coded backend scaffold + OpenAPI spec + React integration widget** based on this prompt so you can **deploy on RapidAPI immediately**.
+
+Do you want me to do that next?

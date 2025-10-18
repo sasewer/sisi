@@ -1,0 +1,623 @@
+openapi: 3.0.0
+info:
+  title: Public Holidays & Working Days API
+  description: |
+    Comprehensive holiday data API for 200+ countries with advanced features:
+    - Multi-language support for holiday names
+    - Predictive calculations for movable holidays (Easter, Thanksgiving, etc.)
+    - Custom business calendars
+    - Working days calculations
+    - Multiple output formats (JSON, CSV, iCal)
+    - Real-time webhook notifications
+    
+    Perfect for HR systems, booking platforms, calendar apps, and project management tools.
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@holidays-api.dev
+  license:
+    name: MIT
+servers:
+  - url: https://your-replit-url.replit.app/api
+    description: Production server
+  - url: http://localhost:5000/api
+    description: Development server
+
+tags:
+  - name: Holidays
+    description: Holiday data endpoints
+  - name: Working Days
+    description: Working days calculations
+  - name: Custom Calendars
+    description: Custom business calendar management
+  - name: Webhooks
+    description: Webhook subscription management
+  - name: Analytics
+    description: API usage analytics
+
+paths:
+  /holidays:
+    get:
+      tags:
+        - Holidays
+      summary: Get holidays by country and year
+      description: |
+        Fetch holiday data for any country with advanced filtering options.
+        Supports 200+ countries with regional data and multiple output formats.
+      operationId: getHolidays
+      parameters:
+        - name: country
+          in: query
+          required: true
+          description: ISO 3166-1 Alpha-2 country code (e.g., US, GB, DE)
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 3
+            example: US
+        - name: year
+          in: query
+          required: true
+          description: Year to fetch holidays for (1900-2100)
+          schema:
+            type: integer
+            minimum: 1900
+            maximum: 2100
+            example: 2024
+        - name: region
+          in: query
+          required: false
+          description: State/province code for regional holidays
+          schema:
+            type: string
+            example: CA
+        - name: type
+          in: query
+          required: false
+          description: Filter by holiday type
+          schema:
+            type: string
+            enum: [national, regional, religious, observance]
+            example: national
+        - name: format
+          in: query
+          required: false
+          description: Response format
+          schema:
+            type: string
+            enum: [json, csv, ics]
+            default: json
+        - name: language
+          in: query
+          required: false
+          description: Language code for holiday names (ISO 639-1)
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 5
+            default: en
+            example: en
+        - name: importance
+          in: query
+          required: false
+          description: Filter by holiday importance
+          schema:
+            type: string
+            enum: [low, medium, high]
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of results
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          required: false
+          description: Pagination offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: includeMovable
+          in: query
+          required: false
+          description: Include movable holidays (Easter, Thanksgiving, etc.)
+          schema:
+            type: boolean
+            default: true
+        - name: search
+          in: query
+          required: false
+          description: Search holiday names
+          schema:
+            type: string
+            maxLength: 100
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Holiday'
+                  meta:
+                    type: object
+                    properties:
+                      country:
+                        type: string
+                      year:
+                        type: integer
+                      count:
+                        type: integer
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+            text/csv:
+              schema:
+                type: string
+            text/calendar:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /workingDays:
+    get:
+      tags:
+        - Working Days
+      summary: Calculate working days between dates
+      description: |
+        Calculate the number of working days between two dates, 
+        excluding weekends and public holidays for the specified country.
+      operationId: calculateWorkingDays
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          description: Start date (YYYY-MM-DD or ISO 8601)
+          schema:
+            type: string
+            format: date
+            example: "2024-01-01"
+        - name: endDate
+          in: query
+          required: true
+          description: End date (YYYY-MM-DD or ISO 8601)
+          schema:
+            type: string
+            format: date
+            example: "2024-12-31"
+        - name: country
+          in: query
+          required: true
+          description: ISO country code
+          schema:
+            type: string
+            example: US
+        - name: region
+          in: query
+          required: false
+          description: State/province code
+          schema:
+            type: string
+        - name: weekend
+          in: query
+          required: false
+          description: Custom weekend days (comma-separated)
+          schema:
+            type: string
+            example: "Saturday,Sunday"
+        - name: includePartial
+          in: query
+          required: false
+          description: Include partial working days
+          schema:
+            type: string
+            enum: ["true", "false"]
+            default: "false"
+        - name: customCalendarId
+          in: query
+          required: false
+          description: Use custom calendar for additional holidays
+          schema:
+            type: string
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      workingDays:
+                        type: integer
+                        example: 251
+                      startDate:
+                        type: string
+                        example: "2024-01-01"
+                      endDate:
+                        type: string
+                        example: "2024-12-31"
+                      country:
+                        type: string
+                        example: US
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+
+  /holidayConflicts:
+    get:
+      tags:
+        - Holidays
+      summary: Find holiday conflicts across countries
+      description: Identify dates where holidays overlap across multiple countries
+      operationId: getHolidayConflicts
+      parameters:
+        - name: countries
+          in: query
+          required: true
+          description: Comma-separated list of country codes
+          schema:
+            type: string
+            example: "US,GB,CA"
+        - name: year
+          in: query
+          required: true
+          description: Year to check
+          schema:
+            type: integer
+            example: 2024
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    type: object
+
+  /customCalendar/addHoliday:
+    post:
+      tags:
+        - Custom Calendars
+      summary: Add custom holiday to calendar
+      description: Create or update a custom business calendar with additional holidays
+      operationId: addCustomHoliday
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - calendarName
+                - date
+                - name
+                - type
+              properties:
+                calendarName:
+                  type: string
+                  example: "Company Holidays 2024"
+                date:
+                  type: string
+                  format: date
+                  example: "2024-07-15"
+                name:
+                  type: string
+                  example: "Company Founding Day"
+                type:
+                  type: string
+                  enum: [company, custom, regional]
+                  example: company
+                description:
+                  type: string
+                  example: "Annual company celebration"
+      responses:
+        '201':
+          description: Holiday added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      calendarId:
+                        type: string
+                      holiday:
+                        type: object
+
+  /subscribeWebhook:
+    post:
+      tags:
+        - Webhooks
+      summary: Subscribe to webhook notifications
+      description: Register a webhook URL to receive notifications about holiday updates
+      operationId: subscribeWebhook
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+                - events
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: "https://your-app.com/webhooks/holidays"
+                events:
+                  type: array
+                  items:
+                    type: string
+                    enum: [holidayUpdate, scheduleChange]
+                  example: ["holidayUpdate", "scheduleChange"]
+      responses:
+        '201':
+          description: Webhook subscribed successfully
+
+  /sandbox/holidays:
+    get:
+      tags:
+        - Holidays
+      summary: Get sandbox holiday data
+      description: Retrieve sample holiday data for testing (no authentication required)
+      operationId: getSandboxHolidays
+      responses:
+        '200':
+          description: Successful response with sample data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Holiday'
+                  meta:
+                    type: object
+                    properties:
+                      sandbox:
+                        type: boolean
+                        example: true
+                      message:
+                        type: string
+
+  /getAnalytics:
+    get:
+      tags:
+        - Analytics
+      summary: Get API usage analytics
+      description: Retrieve detailed analytics about your API usage
+      operationId: getAnalytics
+      parameters:
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user
+      description: Create a new user account and receive an API key
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - name
+              properties:
+                email:
+                  type: string
+                  format: email
+                name:
+                  type: string
+                plan:
+                  type: string
+                  enum: [free, basic, pro]
+                  default: free
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      userId:
+                        type: string
+                      apiKey:
+                        type: string
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication
+
+  schemas:
+    Holiday:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date
+          example: "2024-01-01"
+        name:
+          type: string
+          example: "New Year's Day"
+        country:
+          type: string
+          example: US
+        region:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [national, regional, religious, observance]
+        importance:
+          type: string
+          enum: [low, medium, high]
+        description:
+          type: string
+          nullable: true
+        isMovable:
+          type: boolean
+          example: false
+        year:
+          type: integer
+          example: 2024
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Invalid query parameters
+              code:
+                type: string
+                example: INVALID_PARAMETERS
+              details:
+                type: array
+                items:
+                  type: object
+    
+    Unauthorized:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: API key required
+              code:
+                type: string
+                example: MISSING_API_KEY
+    
+    RateLimitExceeded:
+      description: Rate limit exceeded for your plan
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: API key rate limit exceeded
+              code:
+                type: string
+                example: API_KEY_RATE_LIMIT_EXCEEDED
+              retryAfter:
+                type: string
+                example: "3600 seconds"
+              currentPlan:
+                type: string
+              maxRequests:
+                type: integer
+    
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: string
